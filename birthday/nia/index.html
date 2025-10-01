@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>🎂 Estefenía's Birthday Countdown 🎂</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at top, #0f0c29, #302b63, #24243e);
+      color: #fff;
+      font-family: 'Poppins', sans-serif;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    h1 {
+      font-size: 3em;
+      margin-top: 40px;
+      text-shadow: 0 0 20px #ff6ec7, 0 0 30px #f3f, 0 0 40px #f09;
+    }
+
+    #countdown {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      margin-top: 40px;
+      font-size: 2em;
+    }
+
+    .time-box {
+      background: rgba(255,255,255,0.1);
+      padding: 20px 30px;
+      border-radius: 15px;
+      box-shadow: 0 0 20px rgba(255,255,255,0.5);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .time-box:hover {
+      transform: scale(1.1);
+      box-shadow: 0 0 40px #ff6ec7, 0 0 60px #f3f;
+    }
+
+    .label {
+      display: block;
+      font-size: 0.6em;
+      margin-top: 5px;
+      color: #ffb6ff;
+    }
+
+    #clock {
+      margin-top: 30px;
+      font-size: 1.5em;
+      text-shadow: 0 0 10px #0ff, 0 0 20px #09f;
+    }
+
+    /* Confetti canvas */
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Glow button */
+    #partyBtn {
+      margin-top: 40px;
+      padding: 15px 30px;
+      font-size: 1.2em;
+      background: linear-gradient(45deg, #ff00cc, #3333ff);
+      border: none;
+      border-radius: 30px;
+      color: #fff;
+      cursor: pointer;
+      box-shadow: 0 0 20px #ff00cc, 0 0 30px #3333ff;
+      transition: 0.3s;
+    }
+
+    #partyBtn:hover {
+      transform: scale(1.1);
+      box-shadow: 0 0 40px #ff00cc, 0 0 60px #3333ff;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti"></canvas>
+  <h1>🎉 Countdown to Estefenía’s Birthday 🎉</h1>
+  <div id="countdown"></div>
+  <div id="clock"></div>
+  <button id="partyBtn">Start the Party 🎊</button>
+
+  <script>
+    // Countdown
+    const countdownEl = document.getElementById('countdown');
+    const birthday = new Date("October 11, " + new Date().getFullYear() + " 00:00:00").getTime();
+
+    function updateCountdown() {
+      const now = new Date().getTime();
+      let distance = birthday - now;
+
+      if (distance < 0) {
+        countdownEl.innerHTML = "<h2>🎂 Happy Birthday Estefenía! 🎂</h2>";
+        return;
+      }
+
+      let days = Math.floor(distance / (1000 * 60 * 60 * 24));
+      let hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000*60*60));
+      let minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000*60));
+      let seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+      countdownEl.innerHTML = `
+        <div class="time-box">${days}<span class="label">Days</span></div>
+        <div class="time-box">${hours}<span class="label">Hours</span></div>
+        <div class="time-box">${minutes}<span class="label">Minutes</span></div>
+        <div class="time-box">${seconds}<span class="label">Seconds</span></div>
+      `;
+    }
+    setInterval(updateCountdown, 1000);
+
+    // Real-time clock
+    function updateClock() {
+      let now = new Date();
+      document.getElementById("clock").textContent =
+        now.toLocaleTimeString();
+    }
+    setInterval(updateClock, 1000);
+
+    // Confetti animation
+    const canvas = document.getElementById('confetti');
+    const ctx = canvas.getContext('2d');
+    let pieces = [];
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    class ConfettiPiece {
+      constructor() {
+        this.x = Math.random() * canvas.width;
+        this.y = Math.random() * canvas.height - canvas.height;
+        this.size = Math.random() * 8 + 5;
+        this.speed = Math.random() * 3 + 2;
+        this.color = `hsl(${Math.random() * 360}, 100%, 50%)`;
+      }
+      update() {
+        this.y += this.speed;
+        if (this.y > canvas.height) {
+          this.y = 0 - this.size;
+          this.x = Math.random() * canvas.width;
+        }
+      }
+      draw() {
+        ctx.fillStyle = this.color;
+        ctx.fillRect(this.x, this.y, this.size, this.size);
+      }
+    }
+
+    for (let i = 0; i < 200; i++) {
+      pieces.push(new ConfettiPiece());
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      pieces.forEach(p => {
+        p.update();
+        p.draw();
+      });
+      requestAnimationFrame(animate);
+    }
+
+    // Party button
+    document.getElementById('partyBtn').addEventListener('click', () => {
+      animate();
+    });
+  </script>
+</body>
+</html>
